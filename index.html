@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISTEMA REPORTE DINIC - V8.0</title>
+    <style>
+        body { font-family: sans-serif; background-color: #121212; color: #e0e0e0; padding: 15px; margin: 0; padding-bottom: 80px; }
+        h3 { text-align: center; color: #4db6ac; border-bottom: 1px solid #333; padding-bottom: 10px; margin-top: 0; }
+        
+        /* PANTALLAS */
+        .pantalla { display: none; }
+        .active { display: block; }
+        #menu-inicio, #menu-unidad { text-align: center; margin-top: 50px; }
+
+        /* BOTONES */
+        .btn-grande { display: block; width: 100%; padding: 20px; margin-bottom: 20px; font-size: 18px; font-weight: bold; border-radius: 12px; border: none; cursor: pointer; color: white; transition: transform 0.1s; }
+        .btn-grande:active { transform: scale(0.98); }
+        .btn-unidad { background: linear-gradient(45deg, #f57c00, #ff9800); }
+        .btn-central { background: linear-gradient(45deg, #0288d1, #03a9f4); }
+        .btn-parcial { background: linear-gradient(45deg, #7b1fa2, #9c27b0); }
+
+        .section { background: #1e1e1e; padding: 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #333; }
+        h4 { margin-top: 0; color: #81d4fa; border-bottom: 1px solid #444; padding-bottom: 5px; font-size: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #bbb; font-size: 13px; }
+        input, select, textarea { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 6px; border: 1px solid #444; background: #2c2c2c; color: white; font-size: 16px; box-sizing: border-box; }
+        
+        button { width: 100%; padding: 14px; border-radius: 8px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 5px; }
+        .btn-add { background-color: #4caf50; color: white; margin-bottom: 10px; }
+        .btn-back { background-color: #555; color: white; margin-bottom: 15px; width: auto; padding: 8px 15px; font-size: 14px; }
+        .btn-preliminar { background-color: #7b1fa2; color: white; margin-top: 10px; }
+        .btn-text-report { background-color: #00897b; color: white; margin-top: 10px; border: 1px solid #004d40; }
+        .btn-code-report { background-color: #ff6f00; color: white; margin-top: 15px; }
+        .btn-reset { background-color: #d32f2f; color: white; font-size: 12px; padding: 8px; margin-top: 5px; }
+        .btn-copy { background-color: #00c853; color: white; display: none; margin-top: 15px; position: fixed; bottom: 20px; left: 5%; width: 90%; box-shadow: 0 4px 10px rgba(0,0,0,0.5); z-index: 99; }
+        
+        /* ESTILOS ESPECIFICOS */
+        .item-novedad { background: #333; padding: 8px; margin-bottom: 5px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+        .btn-delete { background: #d32f2f; color: white; border: none; padding: 5px 10px; border-radius: 4px; width: auto; margin:0; }
+        .badge-fijo { background: #ff9800; color: #000; padding: 2px 5px; border-radius: 3px; font-size: 10px; margin-right: 5px; font-weight: bold; }
+        .badge-num { background: #00e676; color: #000; padding: 2px 5px; border-radius: 3px; font-size: 10px; margin-right: 5px; font-weight: bold; }
+        
+        #preliminarBox, #reporteFinal, #preliminarParcial { background: #ddd; color: #000; padding: 15px; margin-top: 20px; border-radius: 8px; font-family: monospace; font-size: 11px; display: none; white-space: pre-wrap; }
+        
+        #seccionCodigo { display: none; margin-top: 15px; border-top: 2px dashed #555; padding-top: 15px; background: #222; border-radius: 8px; padding: 15px;}
+        #codigoSalida, #codigoSalidaCentral { background: #000; color: #00e676; padding: 10px; font-family: monospace; font-size: 11px; word-break: break-all; border: 1px solid #333; margin-top: 10px; display: none; }
+        
+        .alerta-central { background-color: #3e2723; color: #ffab91; padding: 10px; border-radius: 5px; margin-top: 10px; font-size: 12px; border: 1px solid #ff5722; text-align: center; font-weight: bold;}
+        
+        .caja-importar { border: 2px dashed #0288d1; padding: 10px; background: #1a2327; margin-bottom: 15px; }
+        .status-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #444; margin-right: 8px; border: 1px solid #666; }
+        .status-ok { background: #00e676; box-shadow: 0 0 8px #00e676; border: none; }
+        .status-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 13px; border-bottom: 1px solid #333; padding-bottom: 3px; }
+
+        .check-container { display: flex; align-items: center; margin-bottom: 10px; color: #ff9800; font-size: 13px; cursor: pointer; }
+        .check-container input { width: auto; margin-right: 10px; transform: scale(1.2); }
+        .mode-switch { display: flex; margin-bottom: 15px; gap: 15px; border-bottom: 1px solid #444; padding-bottom: 10px; }
+        .mode-option { display: flex; align-items: center; cursor: pointer; color: #fff; font-size: 14px; }
+        .mode-option input { width: auto; margin: 0 5px 0 0; }
+
+        #pOtroEspecificar { border: 1px solid #ff9800; background: #3e2723; color: #fff; display: none; }
+
+        /* BOTÓN DE SOPORTE FLOTANTE */
+        .btn-soporte {
+            position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px;
+            border-radius: 50%; background: #37474f; color: #fff; border: 2px solid #00bcd4;
+            font-size: 24px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+            transition: transform 0.2s;
+        }
+        .btn-soporte:hover { transform: scale(1.1); background: #0097a7; }
+
+        .dev-credit { text-align: center; font-family: monospace; font-size: 12px; color: #444; margin-top: 40px; border-top: 1px solid #222; padding-top: 10px; }
+        .dev-credit span { color: #555; font-weight: bold; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div id="menu-inicio" class="active">
+        <h3>SISTEMA REPORTE DINIC</h3>
+        <p style="color:#888; font-size:14px; margin-bottom:30px;">Seleccione su perfil:</p>
+        <button class="btn-grande btn-unidad" onclick="irPantalla('menu-unidad')">👮 SOY UNIDAD<br><small style="font-size:12px; font-weight:normal">(Reporte Novedades Y Reporte Parcial)</small></button>
+        <button class="btn-grande btn-central" onclick="verificarPassword()">🏢 SOY CENTRAL<br><small style="font-size:12px; font-weight:normal">(Consolidar datos solo DINIC, UDAR Y UNDECOF)</small></button>
+    </div>
+
+    <div id="menu-unidad" class="pantalla">
+        <button class="btn-back" onclick="irPantalla('inicio')">⬅ Volver</button>
+        <h3>MENÚ UNIDAD</h3>
+        <p style="color:#888; font-size:14px; margin-bottom:30px;">Seleccione el tipo de reporte:</p>
+        <button class="btn-grande btn-unidad" onclick="irPantalla('unidad')">📄 REPORTE DE NOVEDADES POR UNIDAD</button>
+        <button class="btn-grande btn-parcial" onclick="irPantalla('parcial')">⏱️ REPORTE PARCIAL</button>
+    </div>
+
+    <div id="pantalla-unidad" class="pantalla">
+        <button class="btn-back" onclick="irPantalla('menu-unidad')">⬅ Volver al Menú</button>
+        <h3>REPORTE DE NOVEDADES</h3>
+        
+        <div class="section">
+            <label>1. Seleccione su Unidad:</label>
+            <select id="selUnidad" onchange="cargarNovedadesFijadas()">
+                <option value="DINIC PLANTA CENTRAL">DINIC PLANTA CENTRAL</option>
+                <option value="UCAP">UCAP</option>
+                <option value="UNDECOF PICHINCHA">UNDECOF PICHINCHA</option>
+                <option value="UNDECOF GUAYAS">UNDECOF GUAYAS</option>
+                <option value="UDAR PICHINCHA">UDAR PICHINCHA</option>
+                <option value="UDAR GUAYAS">UDAR GUAYAS</option>
+                <option value="UDAR EL ORO">UDAR EL ORO</option>
+                <option value="UDAR CARCHI">UDAR CARCHI</option>
+                <option value="UDAR IMBABURA">UDAR IMBABURA</option>
+                <option value="UDAR LOJA">UDAR LOJA</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <h4>2. Numérico Presentes (EN LA UNIDAD)</h4>
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1"><label>Directivos (Pres):</label><input type="number" id="uPresDir" placeholder="0" oninput="ocultarCodigo()"></div>
+                <div style="flex:1"><label>Operativos (Pres):</label><input type="number" id="uPresOp" placeholder="0" oninput="ocultarCodigo()"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h4>3. Novedades personal (EN LA UNIDAD)</h4>
+            <div class="mode-switch">
+                <label class="mode-option"><input type="radio" name="modoReg" value="ind" checked onchange="toggleModoRegistro()"> Registro Individual</label>
+                <label class="mode-option"><input type="radio" name="modoReg" value="num" onchange="toggleModoRegistro()"> Registro Numérico</label>
+            </div>
+            <select id="uTipoPer">
+                <option value="Directivo">Directivo</option>
+                <option value="Operativo" selected>Técnico Operativo</option>
+            </select>
+            <select id="uTipoNov">
+                <option value="">-- Seleccione Novedad --</option>
+                <option value="FRANCO">FRANCO</option>
+                <option value="VACACIONES">VACACIONES</option>
+                <option value="PERMISO">PERMISO</option>
+                <option value="CURSO">CURSO</option>
+                <option value="DE SERVICIO">DE SERVICIO</option>
+                <option value="LICENCIA CON REMUNERACIÓN">LICENCIA CON REMUNERACIÓN</option>
+                <option value="LICENCIA SIN REMUNERACIÓN">LICENCIA SIN REMUNERACIÓN</option>
+                <option value="PERMISO IMPUTABLE A VACACIONES">PERMISO IMPUTABLE A VACACIONES</option>
+                <option value="GESTACION O EMBARAZO">GESTACION O EMBARAZO</option>
+                <option value="MATERNIDAD O PARTO">MATERNIDAD O PARTO</option>
+                <option value="LACTANCIA">LACTANCIA</option>
+                <option value="HOSPITALIZACIÓN">HOSPITALIZACIÓN</option>
+                <option value="DESCANSO MEDICO">DESCANSO MEDICO</option>
+                <option value="TRASLADO EVENTUAL">TRASLADO EVENTUAL</option>
+                <option value="TRASLADO OCASIONAL">TRASLADO OCASIONAL</option>
+                <option value="TRASLADO OCASIONAL EN LA DINIC">TRASLADO OCASIONAL EN LA DINIC</option>
+                <option value="TRASLADO TEMPORAL">TRASLADO TEMPORAL</option>
+                <option value="COMISION DE SERVICIOS AL INTERIOR">COMISION INTERIOR</option>
+                <option value="COMISION DE SERVICIOS AL EXTERIOR">COMISION EXTERIOR</option>
+                <option value="APREHENSIÓN">APREHENSIÓN</option>
+                <option value="DETENCIÓN">DETENCIÓN</option>
+                <option value="FALLECIDO">FALLECIDO</option>
+                <option value="AUSENCIA INJUSTIFICADA HASTA POR 24 HORAS">AUSENCIA INJ. - 24H</option>
+                <option value="AUSENCIA INJUSTIFICADA MENOS DE TRES DIAS">AUSENCIA INJ. - 3 DÍAS</option>
+                <option value="AUSENCIA INJUSTIFICADA POR MAS DE TRES DÍAS">AUSENCIA INJ. + 3 DÍAS</option>
+            </select>
+            <input type="text" id="uNomNov" placeholder="Grado y Nombre">
+            <input type="number" id="uCantNov" placeholder="Cantidad (Mínimo 3)" style="display:none; background:#002f20; border-color:#00e676;">
+            <label class="check-container"><input type="checkbox" id="checkFijar"> 📌 Fijar registro (Recurrente)</label>
+            <button class="btn-add" onclick="uAgregarNov()">➕ Agregar</button>
+            <div id="uListaNov"></div>
+        </div>
+
+        <div class="section">
+            <h4>4. Personal "FUERA DE LA UNIDAD"</h4>
+            <div style="display:flex; gap:10px;">
+                <div style="flex:1"><label>Directivos Fuera:</label><input type="number" id="uFueraDir" placeholder="0" oninput="ocultarCodigo()"></div>
+                <div style="flex:1"><label>Tec. Op Fuera:</label><input type="number" id="uFueraOp" placeholder="0" oninput="ocultarCodigo()"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h4>5. Responsable del Reporte</h4>
+            <input type="text" id="uRepNombre" placeholder="Apellidos y Nombres">
+            <select id="uRepGrado">
+                <option value="">-- Grado --</option>
+                <option value="Policía Nacional">Policía Nacional</option>
+                <option value="Cabo Segundo de Policía">Cabo Segundo de Policía</option>
+                <option value="Cabo Primero de Policía">Cabo Primero de Policía</option>
+                <option value="Sargento Segundo de Policía">Sargento Segundo de Policía</option>
+                <option value="Sargento Primero de Policía">Sargento Primero de Policía</option>
+                <option value="Suboficial Segundo de Policía">Suboficial Segundo de Policía</option>
+                <option value="Suboficial Primero de Policía">Suboficial Primero de Policía</option>
+                <option value="Suboficial Mayor de Policía">Suboficial Mayor de Policía</option>
+                <option value="Subteniente de Policía">Subteniente de Policía</option>
+                <option value="Teniente de Policía">Teniente de Policía</option>
+                <option value="Capitán de Policía">Capitán de Policía</option>
+                <option value="Mayor de Policía">Mayor de Policía</option>
+                <option value="Teniente Coronel de Policía de E.M">Teniente Coronel de Policía de E.M</option>
+                <option value="Coronel de Policía de E.M">Coronel de Policía de E.M</option>
+            </select>
+            <input type="text" id="uRepCargo" placeholder="Cargo">
+            <label class="check-container"><input type="checkbox" id="checkFijarFirmaU"> 📌 Fijar datos de responsable</label>
+        </div>
+
+        <button class="btn-preliminar" onclick="verPreliminarTexto()">📝 GENERAR VISTA REPORTE</button>
+        <div id="preliminarBox"></div>
+        <button id="btnCopiarTexto" class="btn-text-report" style="display:none;" onclick="copiarReporteTexto()">📑 COPIAR REPORTE (Para su grupo)</button>
+
+        <div id="seccionCodigo">
+            <p style="color:#ff5722; text-align:center; font-weight:bold;">⚠️ ATENCIÓN</p>
+            <div class="alerta-central">Recuerde enviar a su Central únicamente el Código y fotografía de respaldo NO EL REPORTE</div>
+            <button class="btn-code-report" onclick="generarCodigoUnidad()">🟠 GENERAR CÓDIGO (Para Central)</button>
+            <div id="codigoSalida"></div>
+        </div>
+        <div style="height:50px"></div>
+    </div>
+
+    <div id="pantalla-parcial" class="pantalla">
+        <button class="btn-back" onclick="irPantalla('menu-unidad')">⬅ Volver al Menú</button>
+        <h3>REPORTE PARCIAL</h3>
+
+        <div class="section">
+            <label>Unidad:</label>
+            <select id="selUnidadParcial">
+                <option value="DINIC PLANTA CENTRAL">DINIC PLANTA CENTRAL</option>
+                <option value="UCAP">UCAP</option>
+                <option value="UNDECOF PICHINCHA">UNDECOF PICHINCHA</option>
+                <option value="UNDECOF GUAYAS">UNDECOF GUAYAS</option>
+                <option value="UDAR PICHINCHA">UDAR PICHINCHA</option>
+                <option value="UDAR GUAYAS">UDAR GUAYAS</option>
+                <option value="UDAR EL ORO">UDAR EL ORO</option>
+                <option value="UDAR CARCHI">UDAR CARCHI</option>
+                <option value="UDAR IMBABURA">UDAR IMBABURA</option>
+                <option value="UDAR LOJA">UDAR LOJA</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <label>Horario de Corte:</label>
+            <select id="selCorte">
+                <option value="04:00 a 08:00">Corte de 04:00 a 08:00</option>
+                <option value="08:00 a 12:00">Corte de 08:00 a 12:00</option>
+                <option value="12:00 a 18:00">Corte de 12:00 a 18:00</option>
+                <option value="18:00 a 04:00">Corte de 18:00 a 04:00</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <label>Tipo de Reporte:</label>
+            <div class="mode-switch">
+                <label class="mode-option"><input type="radio" name="tipoParcial" value="sin" checked onchange="toggleParcial()"> SIN NOVEDAD</label>
+                <label class="mode-option"><input type="radio" name="tipoParcial" value="con" onchange="toggleParcial()"> REPORTAR NOVEDAD</label>
+            </div>
+            
+            <div id="formParcialNovedad" style="display:none; border-top:1px dashed #555; padding-top:10px;">
+                <label>Novedad:</label>
+                <select id="pTipoNov" onchange="verificarOtro()">
+                    <option value="">-- Seleccione Novedad --</option>
+                    <option value="HOSPITALIZACIÓN">HOSPITALIZACIÓN</option>
+                    <option value="APREHENSIÓN">APREHENSIÓN</option>
+                    <option value="DETENCIÓN">DETENCIÓN</option>
+                    <option value="FALLECIDO">FALLECIDO</option>
+                    <option value="AUSENCIA INJUSTIFICADA">AUSENCIA INJUSTIFICADA</option>
+                    <option value="AUSENCIA INJUSTIFICADA HASTA POR 24 HORAS">AUSENCIA INJUSTIFICADA HASTA POR 24 HORAS</option>
+                    <option value="AUSENCIA INJUSTIFICADA MENOS DE TRES DIAS">AUSENCIA INJUSTIFICADA MENOS DE TRES DIAS</option>
+                    <option value="AUSENCIA INJUSTIFICADA MAS DE TRES DIAS">AUSENCIA INJUSTIFICADA MAS DE TRES DIAS</option>
+                    <option value="OTRO/A">OTRO/A</option>
+                </select>
+                
+                <input type="text" id="pOtroEspecificar" placeholder="ESPECIFIQUE LA NOVEDAD (Ej: ROBO DE ARMA)">
+
+                <input type="text" id="pNomNov" placeholder="GRADO Y NOMBRE DEL SERVIDOR POLICIAL INVOLUCRADO">
+                
+                <textarea id="pSintesis" rows="3" placeholder="Breve relato de los hechos (Opcional)"></textarea>
+                
+                <label class="check-container"><input type="checkbox" id="checkFijarParcial"> 📌 Fijar registro (Recurrente)</label>
+                <button class="btn-add" onclick="pAgregarNov()">➕ Agregar Novedad</button>
+                <div id="pListaNov"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <label>Responsable:</label>
+            <input type="text" id="pRepNombre" placeholder="Apellidos y Nombres">
+            <select id="pRepGrado">
+                <option value="">-- Grado --</option>
+                <option value="Policía Nacional">Policía Nacional</option>
+                <option value="Cabo Segundo de Policía">Cabo Segundo de Policía</option>
+                <option value="Cabo Primero de Policía">Cabo Primero de Policía</option>
+                <option value="Sargento Segundo de Policía">Sargento Segundo de Policía</option>
+                <option value="Sargento Primero de Policía">Sargento Primero de Policía</option>
+                <option value="Suboficial Segundo de Policía">Suboficial Segundo de Policía</option>
+                <option value="Suboficial Primero de Policía">Suboficial Primero de Policía</option>
+                <option value="Suboficial Mayor de Policía">Suboficial Mayor de Policía</option>
+                <option value="Subteniente de Policía">Subteniente de Policía</option>
+                <option value="Teniente de Policía">Teniente de Policía</option>
+                <option value="Capitán de Policía">Capitán de Policía</option>
+                <option value="Mayor de Policía">Mayor de Policía</option>
+                <option value="Teniente Coronel de Policía de E.M">Teniente Coronel de Policía de E.M</option>
+                <option value="Coronel de Policía de E.M">Coronel de Policía de E.M</option>
+                <option value="General de Distrito">General de Distrito</option>
+            </select>
+            <input type="text" id="pRepCargo" placeholder="Cargo">
+            <label class="check-container"><input type="checkbox" id="checkFijarFirmaP"> 📌 Fijar datos de responsable</label>
+        </div>
+
+        <button class="btn-parcial" onclick="generarReporteParcial()">📝 GENERAR REPORTE PARCIAL</button>
+        <div id="preliminarParcial"></div>
+        <button id="btnCopiarParcial" class="btn-copy" onclick="copiarParcial()">📲 COPIAR PARA WHATSAPP</button>
+        <div style="height:50px"></div>
+    </div>
+
+    <div id="pantalla-central" class="pantalla">
+        <button class="btn-back" onclick="irPantalla('inicio')">⬅ Volver (No cierra sesión)</button>
+        <h3>CENTRAL DE MANDO</h3>
+        <div class="section" style="border: 1px solid #0288d1;">
+            <label style="color:#03a9f4">USTED CONSOLIDA COMO:</label>
+            <select id="tipoCentral" onchange="configurarCentral()">
+                <option value="DINIC PLANTA CENTRAL">DINIC PLANTA CENTRAL</option>
+                <option value="UDAR PICHINCHA">UDAR PICHINCHA</option>
+                <option value="UNDECOF PICHINCHA">UNDECOF PICHINCHA</option>
+            </select>
+            <button class="btn-reset" onclick="borrarTodo()">🗑️ NUEVO DÍA (BORRAR DATOS)</button>
+        </div>
+        <div class="section caja-importar">
+            <label>📥 PEGAR CÓDIGO DE UNIDAD:</label>
+            <textarea id="inputCodigo" rows="3" placeholder="Pegue aquí el código recibido..."></textarea>
+            <button class="btn-add" onclick="procesarCodigo()">⬇ CARGAR DATOS</button>
+        </div>
+        <div class="section"><label>Estado de Recepción:</label><div id="statusList"></div></div>
+        <div class="section">
+            <label>Responsable:</label>
+            <input type="text" id="repNombre" placeholder="Apellidos y Nombres">
+            <select id="repGrado">
+                <option value="">-- Grado --</option>
+                <option value="Policía Nacional">Policía Nacional</option>
+                <option value="Cabo Segundo de Policía">Cabo Segundo de Policía</option>
+                <option value="Cabo Primero de Policía">Cabo Primero de Policía</option>
+                <option value="Sargento Segundo de Policía">Sargento Segundo de Policía</option>
+                <option value="Sargento Primero de Policía">Sargento Primero de Policía</option>
+                <option value="Suboficial Segundo de Policía">Suboficial Segundo de Policía</option>
+                <option value="Suboficial Primero de Policía">Suboficial Primero de Policía</option>
+                <option value="Suboficial Mayor de Policía">Suboficial Mayor de Policía</option>
+                <option value="Subteniente de Policía">Subteniente de Policía</option>
+                <option value="Teniente de Policía">Teniente de Policía</option>
+                <option value="Capitán de Policía">Capitán de Policía</option>
+                <option value="Mayor de Policía">Mayor de Policía</option>
+                <option value="Teniente Coronel de Policía de E.M">Teniente Coronel de Policía de E.M</option>
+                <option value="Coronel de Policía de E.M">Coronel de Policía de E.M</option>
+            </select>
+            <input type="text" id="repCargo" placeholder="Cargo">
+            <label class="check-container"><input type="checkbox" id="checkFijarFirmaC"> 📌 Fijar datos de responsable</label>
+        </div>
+        <button class="btn-preliminar" onclick="generarReporteFinal(true)">👁️ VISTA PRELIMINAR CONSOLIDADO</button>
+        <div id="reporteFinal"></div>
+        <div id="botonesFinales" style="display:none;">
+            <button class="btn-central" onclick="confirmarReporteCentral()">📝 CONFIRMAR REPORTE</button>
+            <button class="btn-whatsapp" onclick="generarCodigoCentral()">📤 GENERAR CODIGO PARA LA DINIC</button>
+            <div id="codigoSalidaCentral"></div>
+            <button id="btnCopiar" class="btn-copy" onclick="copiarReporteFinal()">📲 COPIAR REPORTE PARA WHATSAPP</button>
+        </div>
+    </div>
+
+    <button class="btn-soporte" onclick="verSoporte()">🛠️</button>
+
+    <div class="dev-credit">Dev: <span>cnjs999</span></div>
+
+    <script>
+        const PASSWORD_CENTRAL = "DINIC2026"; 
+
+        const jerarquia = {
+            "DINIC PLANTA CENTRAL": ["DINIC PLANTA CENTRAL", "UCAP", "UNDECOF PICHINCHA", "UDAR PICHINCHA"],
+            "UDAR PICHINCHA": ["UDAR PICHINCHA", "UDAR GUAYAS", "UDAR EL ORO", "UDAR CARCHI", "UDAR IMBABURA", "UDAR LOJA"],
+            "UNDECOF PICHINCHA": ["UNDECOF PICHINCHA", "UNDECOF GUAYAS"]
+        };
+
+        let db = {}; 
+        let uNovedades = []; 
+        let pNovedades = []; 
+
+        function cargarDatosGuardados() {
+            let datosGuardados = localStorage.getItem('dinic_db_v8');
+            if(datosGuardados) db = JSON.parse(datosGuardados);
+            let rolGuardado = localStorage.getItem('dinic_rol_v8');
+            if(rolGuardado) document.getElementById('tipoCentral').value = rolGuardado;
+        }
+
+        function guardarDatos() {
+            localStorage.setItem('dinic_db_v8', JSON.stringify(db));
+        }
+
+        function borrarTodo() {
+            if(confirm("⚠️ ¿BORRAR TODO Y EMPEZAR NUEVO DÍA?")) {
+                db = {};
+                localStorage.removeItem('dinic_db_v8');
+                localStorage.removeItem('dinic_auth_ok'); 
+                configurarCentral();
+                irPantalla('inicio');
+                alert("🧹 Nuevo día iniciado.");
+            }
+        }
+
+        function irPantalla(id) {
+            document.querySelectorAll('.active').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.pantalla').forEach(e => e.classList.remove('active'));
+            
+            if(id === 'inicio') document.getElementById('menu-inicio').classList.add('active');
+            if(id === 'menu-unidad') document.getElementById('menu-unidad').classList.add('active');
+            if(id === 'unidad') {
+                document.getElementById('pantalla-unidad').classList.add('active');
+                cargarNovedadesFijadas();
+                cargarFirmaUnidad(); // Carga firma guardada
+                ocultarCodigo(); 
+            }
+            if(id === 'parcial') {
+                document.getElementById('pantalla-parcial').classList.add('active');
+                cargarParcialFijadas();
+                cargarFirmaParcial(); // Carga firma guardada
+                document.getElementById('preliminarParcial').style.display = 'none';
+                document.getElementById('btnCopiarParcial').style.display = 'none';
+            }
+            if(id === 'central') {
+                document.getElementById('pantalla-central').classList.add('active');
+                cargarDatosGuardados();
+                configurarCentral();
+                cargarFirmaCentral(); // Carga firma guardada
+            }
+        }
+
+        function verificarPassword() {
+            if(localStorage.getItem('dinic_auth_ok') === 'true') {
+                irPantalla('central');
+                return;
+            }
+            let pass = prompt("🔒 INGRESE CONTRASEÑA:");
+            if(pass === PASSWORD_CENTRAL) {
+                localStorage.setItem('dinic_auth_ok', 'true');
+                irPantalla('central');
+            } else if (pass !== null) {
+                alert("⛔ Incorrecto");
+            }
+        }
+
+        function verSoporte() {
+            alert("🛠️ SOPORTE TÉCNICO\n\nDESARROLLADO POR: JOHN STALIN CARRILLO NARVAEZ\nCORREO: cnjstalin@gmail.com\nCELL: 0996652042\n\n⚠️ PROHIBIDA SU REPRODUCCION O ALTERACION SIN AUTORIZACION.");
+        }
+
+        // --- SISTEMA DE FIRMAS FIJAS (NUEVO V8.0) ---
+        function guardarFirmaUnidad() {
+            if(document.getElementById('checkFijarFirmaU').checked) {
+                let data = {
+                    n: document.getElementById('uRepNombre').value,
+                    g: document.getElementById('uRepGrado').value,
+                    c: document.getElementById('uRepCargo').value
+                };
+                localStorage.setItem('dinic_firma_u', JSON.stringify(data));
+            } else {
+                localStorage.removeItem('dinic_firma_u');
+            }
+        }
+        function cargarFirmaUnidad() {
+            let data = localStorage.getItem('dinic_firma_u');
+            if(data) {
+                let obj = JSON.parse(data);
+                document.getElementById('uRepNombre').value = obj.n;
+                document.getElementById('uRepGrado').value = obj.g;
+                document.getElementById('uRepCargo').value = obj.c;
+                document.getElementById('checkFijarFirmaU').checked = true;
+            }
+        }
+
+        function guardarFirmaParcial() {
+            if(document.getElementById('checkFijarFirmaP').checked) {
+                let data = {
+                    n: document.getElementById('pRepNombre').value,
+                    g: document.getElementById('pRepGrado').value,
+                    c: document.getElementById('pRepCargo').value
+                };
+                localStorage.setItem('dinic_firma_p', JSON.stringify(data));
+            } else {
+                localStorage.removeItem('dinic_firma_p');
+            }
+        }
+        function cargarFirmaParcial() {
+            let data = localStorage.getItem('dinic_firma_p');
+            if(data) {
+                let obj = JSON.parse(data);
+                document.getElementById('pRepNombre').value = obj.n;
+                document.getElementById('pRepGrado').value = obj.g;
+                document.getElementById('pRepCargo').value = obj.c;
+                document.getElementById('checkFijarFirmaP').checked = true;
+            }
+        }
+
+        function guardarFirmaCentral() {
+            if(document.getElementById('checkFijarFirmaC').checked) {
+                let data = {
+                    n: document.getElementById('repNombre').value,
+                    g: document.getElementById('repGrado').value,
+                    c: document.getElementById('repCargo').value
+                };
+                localStorage.setItem('dinic_firma_c', JSON.stringify(data));
+            } else {
+                localStorage.removeItem('dinic_firma_c');
+            }
+        }
+        function cargarFirmaCentral() {
+            let data = localStorage.getItem('dinic_firma_c');
+            if(data) {
+                let obj = JSON.parse(data);
+                document.getElementById('repNombre').value = obj.n;
+                document.getElementById('repGrado').value = obj.g;
+                document.getElementById('repCargo').value = obj.c;
+                document.getElementById('checkFijarFirmaC').checked = true;
+            }
+        }
+
+        // --- LÓGICA REPORTE COMPLETO (UNIDAD) ---
+        function toggleModoRegistro() {
+            let modo = document.querySelector('input[name="modoReg"]:checked').value;
+            document.getElementById('uNomNov').style.display = (modo === 'num') ? 'none' : 'block';
+            document.getElementById('uCantNov').style.display = (modo === 'num') ? 'block' : 'none';
+        }
+
+        function cargarNovedadesFijadas() {
+            uNovedades = [];
+            let unidad = document.getElementById('selUnidad').value;
+            let key = 'dinic_fijo_v8_' + unidad;
+            let fijadas = localStorage.getItem(key);
+            if(fijadas) {
+                let listaFijada = JSON.parse(fijadas);
+                listaFijada.forEach(n => n.fijo = true);
+                uNovedades = listaFijada;
+            }
+            uRenderNov();
+        }
+
+        function uAgregarNov() {
+            let tipo = document.getElementById('uTipoPer').value;
+            let nov = document.getElementById('uTipoNov').value;
+            let fijar = document.getElementById('checkFijar').checked;
+            let modo = document.querySelector('input[name="modoReg"]:checked').value;
+            let nom = "", cantidad = 1;
+
+            if(!nov) return alert("Seleccione Novedad");
+            if(modo === 'num') {
+                let val = parseInt(document.getElementById('uCantNov').value);
+                if (!val || val < 3) return alert("⛔ REGLA: El registro numérico es solo para 3 o más personas.");
+                cantidad = val; nom = `REGISTRO NUMÉRICO`; 
+            } else {
+                nom = document.getElementById('uNomNov').value;
+                if(!nom) return alert("Ingrese Grado y Nombre");
+                cantidad = 1;
+            }
+            let nuevaNov = {t: tipo, n: nov, m: nom, c: cantidad, fijo: fijar};
+            uNovedades.push(nuevaNov);
+
+            if(fijar) {
+                let unidad = document.getElementById('selUnidad').value;
+                let key = 'dinic_fijo_v8_' + unidad;
+                let actuales = localStorage.getItem(key) ? JSON.parse(localStorage.getItem(key)) : [];
+                actuales.push({t: tipo, n: nov, m: nom, c: cantidad}); 
+                localStorage.setItem(key, JSON.stringify(actuales));
+            }
+            document.getElementById('uNomNov').value = "";
+            document.getElementById('uCantNov').value = "";
+            document.getElementById('checkFijar').checked = false;
+            uRenderNov(); ocultarCodigo();
+        }
+
+        function uRenderNov() {
+            let div = document.getElementById('uListaNov');
+            div.innerHTML = "";
+            uNovedades.forEach((item, i) => {
+                let badge = item.fijo ? '<span class="badge-fijo">📌 FIJO</span>' : '';
+                let cantBadge = (item.c > 1) ? `<span class="badge-num">(${item.c})</span>` : '';
+                div.innerHTML += `<div class="item-novedad"><span>${badge} ${cantBadge} ${item.n} - ${item.m}</span><button class="btn-delete" onclick="uBorrarNov(${i})">X</button></div>`;
+            });
+        }
+
+        function uBorrarNov(index) {
+            let item = uNovedades[index];
+            if(item.fijo) {
+                if(confirm("Esta novedad es FIJA. ¿Eliminarla de la memoria?")) {
+                    let unidad = document.getElementById('selUnidad').value;
+                    let key = 'dinic_fijo_v8_' + unidad;
+                    let actuales = JSON.parse(localStorage.getItem(key));
+                    let nuevas = actuales.filter(x => !(x.m === item.m && x.n === item.n));
+                    localStorage.setItem(key, JSON.stringify(nuevas));
+                } else return;
+            }
+            uNovedades.splice(index, 1); uRenderNov(); ocultarCodigo();
+        }
+
+        function ocultarCodigo() {
+            document.getElementById('seccionCodigo').style.display = 'none';
+            document.getElementById('preliminarBox').style.display = 'none';
+            document.getElementById('btnCopiarTexto').style.display = 'none';
+        }
+
+        // --- FUNCIONES COMUNES ---
+        function agrupar(lista) {
+            let grupos = {};
+            lista.forEach(item => {
+                if (!grupos[item.n]) grupos[item.n] = [];
+                if(item.c > 1) {
+                    grupos[item.n].push({esNumerico: true, cant: item.c});
+                } else {
+                    grupos[item.n].push(item.m);
+                }
+            });
+            return grupos;
+        }
+        
+        function contarTotal(lista) {
+            return lista.reduce((acc, item) => acc + (item.c || 1), 0);
+        }
+
+        // --- LÓGICA REPORTE PARCIAL ---
+        function toggleParcial() {
+            let tipo = document.querySelector('input[name="tipoParcial"]:checked').value;
+            document.getElementById('formParcialNovedad').style.display = (tipo === 'con') ? 'block' : 'none';
+        }
+
+        function verificarOtro() {
+            let val = document.getElementById('pTipoNov').value;
+            let input = document.getElementById('pOtroEspecificar');
+            if(val === 'OTRO/A') {
+                input.style.display = 'block';
+            } else {
+                input.style.display = 'none';
+                input.value = "";
+            }
+        }
+
+        function cargarParcialFijadas() {
+            pNovedades = [];
+            let key = 'dinic_parcial_fijo_v8';
+            let fijadas = localStorage.getItem(key);
+            if(fijadas) {
+                pNovedades = JSON.parse(fijadas);
+                pNovedades.forEach(n => n.fijo = true);
+            }
+            pRenderNov();
+        }
+
+        function pAgregarNov() {
+            let nov = document.getElementById('pTipoNov').value;
+            let nom = document.getElementById('pNomNov').value;
+            let sintesis = document.getElementById('pSintesis').value; 
+            let fijar = document.getElementById('checkFijarParcial').checked;
+            let otroInput = document.getElementById('pOtroEspecificar').value;
+
+            if(!nov || !nom) return alert("Complete los datos de la novedad");
+            
+            let nombreNovedadFinal = nov;
+            if (nov === 'OTRO/A') {
+                if(!otroInput) return alert("Especifique la novedad en el campo naranja");
+                nombreNovedadFinal = otroInput.toUpperCase();
+            }
+
+            let item = {n: nombreNovedadFinal, m: nom, s: sintesis, fijo: fijar};
+            pNovedades.push(item);
+
+            if(fijar) {
+                let key = 'dinic_parcial_fijo_v8';
+                let actuales = localStorage.getItem(key) ? JSON.parse(localStorage.getItem(key)) : [];
+                actuales.push({n: nombreNovedadFinal, m: nom, s: sintesis});
+                localStorage.setItem(key, JSON.stringify(actuales));
+            }
+            
+            document.getElementById('pNomNov').value = "";
+            document.getElementById('pSintesis').value = ""; 
+            document.getElementById('pOtroEspecificar').value = "";
+            document.getElementById('checkFijarParcial').checked = false;
+            pRenderNov();
+        }
+
+        function pRenderNov() {
+            let div = document.getElementById('pListaNov');
+            div.innerHTML = "";
+            pNovedades.forEach((item, i) => {
+                let badge = item.fijo ? '<span class="badge-fijo">📌 FIJO</span>' : '';
+                let sinTxt = item.s ? ' (Con Síntesis)' : '';
+                div.innerHTML += `<div class="item-novedad"><span>${badge} ${item.n} - ${item.m}${sinTxt}</span><button class="btn-delete" onclick="pBorrarNov(${i})">X</button></div>`;
+            });
+        }
+
+        function pBorrarNov(index) {
+            let item = pNovedades[index];
+            if(item.fijo) {
+                if(confirm("Esta novedad es FIJA. ¿Eliminarla de memoria?")) {
+                    let key = 'dinic_parcial_fijo_v8';
+                    let actuales = JSON.parse(localStorage.getItem(key));
+                    let nuevas = actuales.filter(x => !(x.m === item.m && x.n === item.n));
+                    localStorage.setItem(key, JSON.stringify(nuevas));
+                } else return;
+            }
+            pNovedades.splice(index, 1); pRenderNov();
+        }
+
+        function generarReporteParcial() {
+            let unidad = document.getElementById('selUnidadParcial').value;
+            let corte = document.getElementById('selCorte').value;
+            let tipo = document.querySelector('input[name="tipoParcial"]:checked').value;
+            let repN = document.getElementById('pRepNombre').value;
+            let repG = document.getElementById('pRepGrado').value;
+            let repC = document.getElementById('pRepCargo').value;
+
+            if(!repN || !repG || !repC) return alert("Ingrese los datos del responsable");
+            guardarFirmaParcial(); // Guardar si está marcado
+
+            let headerFull = "";
+            let saludo = "";
+            let contexto = "";
+            let pieTitulo = "Reporta:"; 
+
+            if(unidad.includes("UCAP")) {
+                headerFull = "*UNIDAD NACIONAL DE DELITOS CONTRA LA EFICIENCIA EN LA ADMINISTRACION PUBLICA*";
+                saludo = "Permiso mi Mayor";
+                contexto = "de la *UCAP*";
+            } else if(unidad.includes("UDAR")) {
+                headerFull = "*UNIDAD NACIONAL DE DELITOS ADUANEROS Y RÉGIMEN DE DESARROLLO*";
+                saludo = "Permiso mi Teniente Coronel";
+                if(unidad === "UDAR PICHINCHA") contexto = "de la *UDAR*";
+                else contexto = `de la *${unidad}*`;
+            } else if(unidad.includes("UNDECOF")) {
+                headerFull = "*UNIDAD NACIONAL DE DELITOS CONTRA EL SISTEMA FINANCIERO Y ECONOMICO*";
+                saludo = "Permiso mi Teniente Coronel";
+                if(unidad === "UNDECOF PICHINCHA") contexto = "de la *UNDECOF*";
+                else contexto = `de la *${unidad}*`;
+            } else {
+                headerFull = `*${unidad}*`;
+                saludo = "Permiso mi Coronel";
+                contexto = `de la *${unidad}*`;
+            }
+
+            let isDinicCentral = (unidad === "DINIC PLANTA CENTRAL");
+            if (isDinicCentral) {
+                headerFull = "*DIRECCIÓN GENERAL DE INVESTIGACIÓN*\n*DIRECCIÓN NACIONAL DE INVESTIGACIÓN DE DELITOS CONTRA LA CORRUPCIÓN*";
+                saludo = "Permiso mi General";
+                contexto = "de los servidores policiales que pertenecen a esta dirección:";
+                pieTitulo = "ELABORADO POR:";
+                corte = corte.replace("Corte de ", ""); 
+            }
+
+            let hoy = new Date();
+            let dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+            let meses = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+            let mesesTxt = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+            
+            let fechaDinic = `${String(hoy.getDate()).padStart(2,'0')}/${meses[hoy.getMonth()]}/${hoy.getFullYear()}`;
+            let fechaCorta = `${hoy.getDate()} de ${mesesTxt[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+            let fechaLarga = `${dias[hoy.getDay()]} ${hoy.getDate()} de ${mesesTxt[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+            let hora = hoy.getHours().toString().padStart(2, '0') + "h" + hoy.getMinutes().toString().padStart(2, '0');
+            let momento = hoy.getHours() < 12 ? "buenos días" : "buenas tardes";
+
+            let txt = `${headerFull}\n\n`;
+            
+            if(isDinicCentral) {
+                txt += `Fecha: ${fechaDinic}\n`;
+                txt += `Hora: ${corte}\n`; 
+                txt += `Lugar: Quito\n\n`;
+                txt += `${saludo} respetuosamente me permito remitir las novedades ${contexto}\n\n`;
+            } else {
+                txt += `*FECHA*: ${fechaCorta}\n`;
+                txt += `*HORA*: ${hora}\n\n`;
+                txt += `${saludo}, ${momento} muy respetuosamente me permito remitir las novedades del día *${fechaLarga}* ${contexto} con corte ${corte}\n\n`;
+            }
+
+            txt += `*NOVEDADES*:\n`;
+
+            if(tipo === 'sin') {
+                txt += "Sin novedad\n";
+            } else {
+                if(pNovedades.length === 0) return alert("Seleccionó 'Reportar Novedad' pero la lista está vacía.");
+                pNovedades.forEach(n => {
+                    txt += `- ${n.n}:\n`; 
+                    txt += `- ${n.m}\n`;   
+                    if(n.s && n.s.trim() !== "") {
+                        txt += `\n*SÍNTESIS:*\n${n.s}\n`;
+                    }
+                    txt += `\n`;
+                });
+            }
+
+            txt += `\n*${pieTitulo}*\n`;
+            
+            if(isDinicCentral) {
+                txt += `${repN}\n`;
+                txt += `${repG}\n`;
+            } else {
+                txt += `-${repN}\n`;
+                txt += `-${repG}\n`;
+            }
+            txt += `*${repC.toUpperCase()}*`;
+
+            document.getElementById('preliminarParcial').innerText = txt;
+            document.getElementById('preliminarParcial').style.display = 'block';
+            document.getElementById('btnCopiarParcial').style.display = 'block';
+        }
+
+        function copiarParcial() {
+            let txt = document.getElementById('preliminarParcial').innerText;
+            copiarAlPortapapeles(txt);
+            
+            let tipo = document.querySelector('input[name="tipoParcial"]:checked').value;
+            if(tipo === 'con') {
+                alert("⚠️ IMPORTANTE: luego de reportada la novedad, GENERE inmediatamente el Parte Policial y Boletín de novedades, y remita a la DINIC en un plazo máximo de 1 hora");
+            } else {
+                alert("✅ Reporte Parcial Copiado");
+            }
+        }
+
+        // --- GENERADORES REPORTE COMPLETO V8.0 ---
+        function verPreliminarTexto() {
+            let unidadNombre = document.getElementById('selUnidad').value;
+            let pd = parseInt(document.getElementById('uPresDir').value || 0);
+            let po = parseInt(document.getElementById('uPresOp').value || 0);
+            let outD = parseInt(document.getElementById('uFueraDir').value || 0);
+            let outO = parseInt(document.getElementById('uFueraOp').value || 0);
+            
+            // DATOS RESPONSABLE
+            let repN = document.getElementById('uRepNombre').value;
+            let repG = document.getElementById('uRepGrado').value;
+            let repC = document.getElementById('uRepCargo').value;
+
+            if(!repN || !repG || !repC) return alert("⚠️ Faltan datos del Responsable (Sección 5)");
+            guardarFirmaUnidad(); // Guardar si está marcado
+
+            // LOGICA ENCABEZADO
+            let encabezado = "", saludo = "", contexto = "";
+            if (unidadNombre.includes("UCAP")) {
+                encabezado = "*UNIDAD NACIONAL DE DELITOS CONTRA LA EFICIENCIA EN LA ADMINISTRACION PUBLICA*";
+                saludo = "Permiso mi Mayor"; contexto = "del personal de la UCAP";
+            } else if (unidadNombre.includes("UDAR")) {
+                encabezado = "*UNIDAD NACIONAL DE DELITOS ADUANEROS Y REGIMEN DE DESARROLLO*";
+                saludo = "Permiso mi Teniente Coronel"; contexto = `del personal de la agencia ${unidadNombre}`;
+            } else if (unidadNombre.includes("UNDECOF")) {
+                encabezado = "*UNIDAD NACIONAL DE DELITOS CONTRA EL SISTEMA FINANCIERO Y ECONOMICO*";
+                saludo = "Permiso mi Teniente Coronel"; contexto = `del personal de la UNDECOF ${unidadNombre.replace('UNDECOF ', '')}`;
+            } else {
+                encabezado = `*${unidadNombre}*`; saludo = "Permiso mi Coronel"; contexto = `del personal de ${unidadNombre}`;
+            }
+
+            let hoy = new Date();
+            let meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            let fechaStr = `${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+            let horaStr = hoy.getHours().toString().padStart(2, '0') + "H" + hoy.getMinutes().toString().padStart(2, '0');
+            let momento = hoy.getHours() < 12 ? "buenos días" : "buenas tardes";
+
+            let txt = `${encabezado}\n\nFecha: ${fechaStr}\nHora: ${horaStr}\nCausa: Reporte de formación y novedades\n\n`;
+            txt += `${saludo}, Sres. Servidores Policiales Directivos y Técnicos Operativos, ${momento} muy respetuosamente me permito remitir las novedades ${contexto}:\n\n`;
+
+            function formatearLista(lista) {
+                let textoLista = "";
+                let grupos = agrupar(lista);
+                for (let k in grupos) {
+                    let items = grupos[k];
+                    let esNumerico = items.length > 0 && items[0].esNumerico;
+                    
+                    if (esNumerico) {
+                        let cantidad = items[0].cant;
+                        textoLista += `*${k}:* (${cantidad})\n`; 
+                    } else {
+                        textoLista += `*${k}:*\n`;
+                        items.forEach(n => textoLista += ` - ${n}\n`);
+                    }
+                }
+                return textoLista;
+            }
+
+            let lDir = uNovedades.filter(x => x.t === "Directivo");
+            let totalNovDir = contarTotal(lDir);
+            txt += `*Directivos Presentes:* ${pd}\n`;
+            
+            if(lDir.length > 0){
+                txt += `_Novedades:_\n`; 
+                txt += formatearLista(lDir);
+            }
+
+            let lOp = uNovedades.filter(x => x.t === "Operativo");
+            let totalNovOp = contarTotal(lOp);
+            txt += `\n*Tec. Operativos Presentes:* ${po}\n`; 
+            if(lOp.length > 0){
+                txt += `_Novedades:_\n`; 
+                txt += formatearLista(lOp);
+            }
+
+            if(outD > 0 || outO > 0){
+                txt += `\n*Personal FUERA DE LA UNIDAD:*\n`;
+                if(outD > 0) txt += ` - Directivos: ${outD}\n`;
+                if(outO > 0) txt += ` - Tec. Operativos: ${outO}\n`; 
+            }
+
+            let grandTotal = pd + po + totalNovDir + totalNovOp + outD + outO;
+            txt += `\n--------------------------------\n`;
+            txt += `📊 *RESUMEN TOTAL*\n\n`;
+            txt += `*TOTAL PRESENTES:*\nDirectivos: ${pd}\nTec. Operativos: ${po}\n\n`;
+            txt += `*TOTAL NOVEDADES (En Unidad):*\nDirectivos: ${totalNovDir}\nTec. Operativos: ${totalNovOp}\n\n`;
+            txt += `*TOTAL FUERA DE LA UNIDAD:*\nDirectivos: ${outD}\nTec. Operativos: ${outO}\n`;
+            txt += `--------------------------------\n`;
+            txt += `*TOTAL: ${grandTotal}*\n`;
+            txt += `--------------------------------\n`;
+
+            txt += `\n*Reporta:*\n`;
+            txt += `${repN}\n`;
+            txt += `*${repG}*\n`;
+            txt += `*${repC.toUpperCase()}*`;
+
+            document.getElementById('preliminarBox').innerText = txt;
+            document.getElementById('preliminarBox').style.display = 'block';
+            document.getElementById('btnCopiarTexto').style.display = 'block';
+            document.getElementById('seccionCodigo').style.display = 'block';
+            
+            setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+        }
+
+        function copiarReporteTexto() {
+            let texto = document.getElementById('preliminarBox').innerText;
+            copiarAlPortapapeles(texto);
+            alert("✅ REPORTE COPIADO.\nPégalo en el chat de tu grupo.");
+        }
+
+        function generarCodigoUnidad() {
+            let data = {
+                u: document.getElementById('selUnidad').value,
+                pd: parseInt(document.getElementById('uPresDir').value || 0),
+                fd: 0, 
+                po: parseInt(document.getElementById('uPresOp').value || 0),
+                fo: 0,
+                outD: parseInt(document.getElementById('uFueraDir').value || 0),
+                outO: parseInt(document.getElementById('uFueraOp').value || 0),
+                l: uNovedades
+            };
+            let json = JSON.stringify(data);
+            let codigo = `>>DINIC::${json}::END<<`;
+            document.getElementById('codigoSalida').style.display = 'block';
+            document.getElementById('codigoSalida').innerText = codigo;
+            copiarAlPortapapeles(codigo);
+            alert("✅ CÓDIGO COPIADO.\nEnvíe ÚNICAMENTE esto a la Central.");
+        }
+
+        // --- FUNCIONES CENTRAL V8.0 ---
+        function generarReporteFinal(esPreliminar) {
+            let rol = document.getElementById('tipoCentral').value;
+            let orden = jerarquia[rol];
+            let txt = "";
+            let tPresDir = 0, tPresOp = 0, tNovDir = 0, tNovOp = 0, tFueraDir = 0, tFueraOp = 0;
+
+            let repN = document.getElementById('repNombre').value;
+            let repG = document.getElementById('repGrado').value;
+            let repC = document.getElementById('repCargo').value;
+
+            if(!esPreliminar) {
+                if(!repN || !repG || !repC) return alert("Ingrese los datos del responsable");
+                guardarFirmaCentral(); // Guardar firma si está marcado
+            }
+
+            let hoy = new Date();
+            let meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            let fechaStr = `${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
+            let horaStr = hoy.getHours().toString().padStart(2, '0') + "H" + hoy.getMinutes().toString().padStart(2, '0');
+            let saludo = hoy.getHours() < 12 ? "buenos días" : "buenas tardes";
+
+            if(!esPreliminar) {
+                if (rol === "DINIC PLANTA CENTRAL") {
+                    txt += `*DIRECCIÓN NACIONAL DE INVESTIGACIÓN DE DELITOS CONTRA LA CORRUPCIÓN*.\n\nFecha: ${fechaStr}\nHora: ${horaStr}\nLugar: DINIC (Consolidado)\nCausa: Reporte General\n\n`;
+                    txt += `Permiso mi Coronel, Sres. Servidores Policiales Directivos y Técnicos Operativos, ${saludo} muy respetuosamente me permito remitir las novedades del personal de la Dirección y sus Unidades Adscritas:\n\n`;
+                } else if (rol === "UDAR PICHINCHA") {
+                    txt += `*UNIDAD NACIONAL DE DELITOS ADUANEROS Y REGIMEN DE DESARROLLO*\n\nFecha: ${fechaStr}\nHora: ${horaStr}\nCausa: Reporte de formación y novedades\n\n`;
+                    txt += `Permiso mi Teniente Coronel, Sres. Servidores Policiales Directivos y Técnicos Operativos, ${saludo} muy respetuosamente me permito remitir las novedades del personal de la UDAR.\n\n`;
+                } else if (rol === "UNDECOF PICHINCHA") {
+                    txt += `*UNIDAD NACIONAL DE DELITOS CONTRA EL SISTEMA FINANCIERO Y ECONOMICO*\n\nFecha: ${fechaStr}\nHora: ${horaStr}\nCausa: Reporte de formación y novedades\n\n`;
+                    txt += `Permiso mi Teniente Coronel, Sres. Servidores Policiales Directivos y Técnicos Operativos, ${saludo} muy respetuosamente me permito remitir las novedades del personal de la UNDECOF.\n\n`;
+                }
+            } else {
+                txt += `*** VISTA PRELIMINAR (${rol}) ***\n\n`;
+            }
+
+            function formatearListaCentral(lista) {
+                let textoLista = "";
+                let grupos = agrupar(lista);
+                for (let k in grupos) {
+                    let items = grupos[k];
+                    let esNumerico = items.length > 0 && items[0].esNumerico;
+                    
+                    if (esNumerico) {
+                        let cantidad = items[0].cant;
+                        textoLista += `*${k}:* (${cantidad})\n`; 
+                    } else {
+                        textoLista += `*${k}:*\n`;
+                        items.forEach(n => textoLista += `- ${n}\n`);
+                    }
+                }
+                return textoLista;
+            }
+
+            orden.forEach(nombreUnidad => {
+                let d = db[nombreUnidad];
+                if(d) {
+                    tPresDir += parseInt(d.pd); tPresOp += parseInt(d.po);
+                    let lDir = d.l.filter(x => x.t === "Directivo");
+                    let nD = contarTotal(lDir) + parseInt(d.fd || 0);
+                    let lOp = d.l.filter(x => x.t === "Operativo");
+                    let nO = contarTotal(lOp) + parseInt(d.fo || 0);
+                    
+                    tNovDir += nD; tNovOp += nO;
+                    tFueraDir += parseInt(d.outD); tFueraOp += parseInt(d.outO);
+
+                    let nombreDisplay = nombreUnidad;
+                    if(nombreUnidad.includes("UDAR")) nombreDisplay = "UDAR";
+                    if(nombreUnidad.includes("UNDECOF")) nombreDisplay = "UNDECOF";
+                    if(nombreUnidad.includes("PLANTA CENTRAL")) nombreDisplay = "PLANTA CENTRAL";
+
+                    txt += `============================\n🚔 *${nombreDisplay}*\n============================\n`;
+                    txt += `*Directivos Presentes:* ${d.pd}\n`;
+                    if(lDir.length > 0 || (d.fd && d.fd > 0)){
+                        txt += `_Novedades:_\n`; 
+                        txt += formatearListaCentral(lDir);
+                        if(d.fd > 0) txt += `*FRANCOS:* (${d.fd})\n`;
+                    }
+                    txt += `\n*Tec. Operativos Presentes:* ${d.po}\n`; 
+                    if(lOp.length > 0 || (d.fo && d.fo > 0)){
+                        txt += `_Novedades:_\n`; 
+                        txt += formatearListaCentral(lOp);
+                        if(d.fo > 0) txt += `*FRANCOS:* (${d.fo})\n`;
+                    }
+                    if(d.outD > 0 || d.outO > 0) {
+                         txt += `\n*Personal FUERA DE LA UNIDAD:*\n`;
+                         if(d.outD > 0) txt += `Directivos: ${d.outD}\n`;
+                         if(d.outO > 0) txt += `Tec. Operativos: ${d.outO}\n`; 
+                    }
+                    txt += `\n`;
+                }
+            });
+
+            if(!esPreliminar) {
+                let grandTotal = tPresDir + tPresOp + tNovDir + tNovOp + tFueraDir + tFueraOp;
+                txt += `--------------------------------\n📊 *RESUMEN TOTAL*\n\n`;
+                txt += `*TOTAL PRESENTES:*\nDirectivos: ${tPresDir}\nTec. Operativos: ${tPresOp}\n\n`;
+                txt += `*TOTAL NOVEDADES (En Unidad):*\nDirectivos: ${tNovDir}\nTec. Operativos: ${tNovOp}\n\n`;
+                txt += `*TOTAL FUERA DE LA UNIDAD:*\nDirectivos: ${tFueraDir}\nTec. Operativos: ${tFueraOp}\n`;
+                txt += `--------------------------------\n`;
+                txt += `*TOTAL: ${grandTotal}*\n`;
+                txt += `--------------------------------\n\n`;
+
+                txt += `*Reporta:*\n${repN}\n*${repG}*\n*${repC.toUpperCase()}*`;
+            }
+
+            document.getElementById('reporteFinal').innerText = txt;
+            document.getElementById('reporteFinal').style.display = 'block';
+            
+            if(esPreliminar) {
+                document.getElementById('botonesFinales').style.display = 'block';
+                document.getElementById('btnCopiar').style.display = 'none';
+                setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+            } else {
+                document.getElementById('btnCopiar').style.display = 'block';
+            }
+        }
+
+        function confirmarReporteCentral() {
+            // Genera el reporte final texto
+            generarReporteFinal(false);
+            
+            // Lanza la alerta de seguridad si es UDAR o UNDECOF
+            let rol = document.getElementById('tipoCentral').value;
+            if (rol === "UDAR PICHINCHA" || rol === "UNDECOF PICHINCHA") {
+                alert("IMPORTANTE este reporte es para uso interno de su UNIDAD, recuerde NO enviar el reporte, envié su código consolidado y fotografía de respaldo a DINIC CENTRAL");
+            }
+        }
+
+        function generarCodigoCentral() {
+            let rol = document.getElementById('tipoCentral').value;
+            let orden = jerarquia[rol];
+            let totalPd=0, totalFd=0, totalPo=0, totalFo=0, totalOutD=0, totalOutO=0;
+            let totalLista = [];
+            orden.forEach(u => {
+                let d = db[u];
+                if(d) {
+                    totalPd += d.pd; totalFd += (d.fd||0);
+                    totalPo += d.po; totalFo += (d.fo||0);
+                    totalOutD += d.outD; totalOutO += d.outO;
+                    totalLista = totalLista.concat(d.l);
+                }
+            });
+            let data = { u: rol, pd: totalPd, fd: totalFd, po: totalPo, fo: totalFo, outD: totalOutD, outO: totalOutO, l: totalLista };
+            let json = JSON.stringify(data);
+            let codigo = `>>DINIC::${json}::END<<`;
+            document.getElementById('codigoSalidaCentral').style.display = 'block';
+            document.getElementById('codigoSalidaCentral').innerText = codigo;
+            copiarAlPortapapeles(codigo);
+            
+            alert("CODIGO CREADO POR FAVOR ENVIELO MEDIANTE WHATSAPP A LA DINIC CON LA RESPECTIVA FOTO DE RESPALDO");
+        }
+
+        function copiarReporteFinal() {
+            let texto = document.getElementById('reporteFinal').innerText;
+            copiarAlPortapapeles(texto);
+            alert("✅ REPORTE COPIADO LISTO PARA WHATSAPP");
+        }
+
+        function copiarAlPortapapeles(texto) {
+            let textArea = document.createElement("textarea");
+            textArea.value = texto;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+        }
+
+        function configurarCentral() {
+            let rol = document.getElementById('tipoCentral').value;
+            localStorage.setItem('dinic_rol_v8', rol);
+            let lista = jerarquia[rol];
+            let html = "";
+            lista.forEach(u => {
+                if(!db[u]) db[u] = null;
+                let clase = db[u] ? 'status-dot status-ok' : 'status-dot';
+                html += `<div class="status-row"><span class="${clase}"></span> ${u}</div>`;
+            });
+            document.getElementById('statusList').innerHTML = html;
+            document.getElementById('reporteFinal').style.display = 'none';
+            document.getElementById('botonesFinales').style.display = 'none';
+        }
+
+        function procesarCodigo() {
+            let texto = document.getElementById('inputCodigo').value;
+            let inicio = texto.indexOf(">>DINIC::");
+            let fin = texto.indexOf("::END<<");
+            if(inicio === -1 || fin === -1) return alert("❌ Código inválido");
+            let jsonStr = texto.substring(inicio + 9, fin);
+            try {
+                let data = JSON.parse(jsonStr);
+                let rol = document.getElementById('tipoCentral').value;
+                if(!jerarquia[rol].includes(data.u)) alert(`⚠️ Precaución: Código de ${data.u}`);
+                db[data.u] = data;
+                guardarDatos();
+                configurarCentral();
+                document.getElementById('inputCodigo').value = "";
+                alert(`✅ ${data.u} cargado.`);
+            } catch(e) { alert("Error: " + e); }
+        }
+    </script>
+</body>
+</html>
